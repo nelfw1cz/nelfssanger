@@ -1,0 +1,368 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💬 Мой Мессенджер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 30px;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-form button:hover {
+            transform: translateY(-2px);
+        }
+
+        .chat-window {
+            display: none;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .message {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.own {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: 50px;
+        }
+
+        .message .author {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .message .text {
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+
+        .message .time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .message-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .message-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .message-input button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        .message-input button:hover {
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .online-count {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Заголовок -->
+        <div class="chat-header">
+            <h1>💬 Мой Мессенджер</h1>
+            <p>Работает на Firebase</p>
+            <div class="online-count">🟢 Онлайн: <span id="onlineCount">0</span></div>
+        </div>
+
+        <!-- Форма входа -->
+        <div class="login-form" id="loginForm">
+            <input type="text" id="usernameInput" placeholder="Введите ваше имя..." maxlength="20">
+            <button onclick="login()">Войти в чат</button>
+        </div>
+
+        <!-- Окно чата -->
+        <div class="chat-window" id="chatWindow">
+            <div class="messages" id="messages"></div>
+            <div class="message-input">
+                <input type="text" id="messageInput" placeholder="Введите сообщение..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // ============================================
+        // 🔥 ВСТАВЬ СЮДА СВОЙ firebaseConfig ИЗ КОНСОЛИ
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDn3L1Nmn9uaCjCC2IH9hq1tkRbUHS3-NY",
+            authDomain: "nelfassanger.firebaseapp.com",
+            databaseURL: "https://nelfassanger-default-rtdb.firebaseio.com",
+            projectId: "nelfassanger",
+            storageBucket: "nelfassanger.firebasestorage.app",
+            messagingSenderId: "484324375989",
+            appId: "1:484324375989:web:1e6007d87101c085b6adfc",
+            measurementId: "G-ZXCBSZD2MN"
+        };
+        // ============================================
+
+        // Инициализация Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Переменные
+        let username = '';
+        let userRef = null;
+
+        // Вход в чат
+        function login() {
+            const input = document.getElementById('usernameInput');
+            username = input.value.trim();
+            
+            if (username.length < 2) {
+                alert('Имя должно быть не менее 2 символов!');
+                return;
+            }
+
+            // Сохраняем пользователя в базе
+            userRef = database.ref('users/' + username);
+            userRef.set({
+                online: true,
+                lastSeen: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            // Обновляем счётчик онлайн
+            updateOnlineCount();
+
+            // Переключаем интерфейс
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('chatWindow').style.display = 'flex';
+
+            // Загружаем сообщения
+            loadMessages();
+
+            // При закрытии страницы
+            window.addEventListener('beforeunload', () => {
+                if (userRef) {
+                    userRef.remove();
+                }
+            });
+        }
+
+        // Отправка сообщения
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (text.length === 0) return;
+
+            // Добавляем сообщение в базу
+            database.ref('messages').push({
+                author: username,
+                text: text,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            // Очищаем поле
+            input.value = '';
+            input.focus();
+        }
+
+        // Загрузка сообщений
+        function loadMessages() {
+            const messagesRef = database.ref('messages');
+            const messagesDiv = document.getElementById('messages');
+
+            // Слушаем новые сообщения
+            messagesRef.limitToLast(50).on('child_added', (snapshot) => {
+                const msg = snapshot.val();
+                const isOwn = msg.author === username;
+
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message' + (isOwn ? ' own' : '');
+                msgDiv.innerHTML = `
+                    <div class="author">${escapeHtml(msg.author)}</div>
+                    <div class="text">${escapeHtml(msg.text)}</div>
+                    <div class="time">${formatTime(msg.timestamp)}</div>
+                `;
+
+                messagesDiv.appendChild(msgDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+        }
+
+        // Обновление счётчика онлайн
+        function updateOnlineCount() {
+            const usersRef = database.ref('users');
+            const countSpan = document.getElementById('onlineCount');
+
+            usersRef.on('value', (snapshot) => {
+                const count = snapshot.numChildren();
+                countSpan.textContent = count;
+            });
+        }
+
+        // Обработка Enter
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Форматирование времени
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // Защита от XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
